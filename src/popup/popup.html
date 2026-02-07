@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auto Detective</title>
+  <link rel="stylesheet" href="../../styles/popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <header class="popup-header">
+      <div class="popup-logo">
+        <img src="../../icons/icon48.png" alt="" width="24" height="24">
+        <h1>Auto Detective</h1>
+      </div>
+      <span class="popup-version">v1.0.0</span>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="popup-tabs">
+      <button class="popup-tab active" data-tab="lookup">VIN Lookup</button>
+      <button class="popup-tab" data-tab="page">Page Status</button>
+      <button class="popup-tab" data-tab="settings">Settings</button>
+    </nav>
+
+    <!-- VIN Lookup Tab -->
+    <div class="popup-panel active" id="panel-lookup">
+      <div class="vin-input-group">
+        <label for="vin-input">Enter VIN</label>
+        <div class="vin-input-row">
+          <input type="text" id="vin-input" placeholder="e.g. 5YJ3E1EA1PF..." maxlength="17" autocomplete="off" spellcheck="false">
+          <button id="vin-decode-btn" class="btn btn-primary">Decode</button>
+        </div>
+        <div id="vin-error" class="error-msg" style="display:none"></div>
+      </div>
+
+      <div id="vin-results" class="results-area" style="display:none">
+        <!-- Vehicle Info -->
+        <div id="vehicle-info" class="result-section">
+          <h3>Vehicle Information</h3>
+          <table id="vehicle-table" class="result-table"></table>
+        </div>
+
+        <!-- Tesla Section (hidden for non-Tesla) -->
+        <div id="tesla-info" class="result-section tesla-section" style="display:none">
+          <h3>Tesla Analysis</h3>
+          <table id="tesla-table" class="result-table"></table>
+          <div id="fsd-status-box" class="fsd-box"></div>
+        </div>
+
+        <!-- Safety Features -->
+        <div id="safety-info" class="result-section">
+          <h3>Safety Features</h3>
+          <table id="safety-table" class="result-table"></table>
+        </div>
+      </div>
+
+      <div id="vin-loading" class="loading" style="display:none">
+        <span class="spinner"></span> Decoding VIN...
+      </div>
+    </div>
+
+    <!-- Page Status Tab -->
+    <div class="popup-panel" id="panel-page">
+      <div id="page-status">
+        <div id="site-detected" class="status-item">
+          <span class="status-label">Site:</span>
+          <span id="site-name" class="status-value">Checking...</span>
+        </div>
+        <div id="page-type" class="status-item">
+          <span class="status-label">Page Type:</span>
+          <span id="page-type-value" class="status-value">—</span>
+        </div>
+        <div id="vin-detected" class="status-item">
+          <span class="status-label">VIN Found:</span>
+          <span id="vin-found-value" class="status-value">—</span>
+        </div>
+      </div>
+      <p class="hint">Navigate to a car listing on Autotrader or CarGurus to see detection results.</p>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="popup-panel" id="panel-settings">
+      <div class="setting-group">
+        <label class="setting-label">
+          <input type="checkbox" id="setting-overlays" checked>
+          Enable page overlays
+        </label>
+        <p class="setting-desc">Show vehicle info badges and panels on listing pages.</p>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">
+          <input type="checkbox" id="setting-tesla" checked>
+          Enable Tesla analysis
+        </label>
+        <p class="setting-desc">Show hardware version, FSD status, and Tesla-specific details.</p>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">
+          <input type="checkbox" id="setting-cache" checked>
+          Cache VIN data
+        </label>
+        <p class="setting-desc">Store decoded VIN data locally to reduce API calls.</p>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="setting-cache-ttl">Cache duration (days)</label>
+        <input type="number" id="setting-cache-ttl" value="7" min="1" max="90" class="input-small">
+      </div>
+
+      <div class="setting-actions">
+        <button id="save-settings" class="btn btn-primary">Save Settings</button>
+        <button id="clear-cache" class="btn btn-secondary">Clear Cache</button>
+      </div>
+      <div id="settings-status" class="status-msg" style="display:none"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="popup-footer">
+      Data from <a href="https://vpic.nhtsa.dot.gov/api/" target="_blank" rel="noopener">NHTSA vPIC API</a>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

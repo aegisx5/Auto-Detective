@@ -1,0 +1,272 @@
+/* ==========================================================================
+   Auto Detective - Content Script Overlay Styles
+   Injected into listing pages. Uses specific class prefixes to avoid
+   conflicts with host page styles.
+   ========================================================================== */
+
+.auto-detective-overlay {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1a1a2e;
+  margin: 12px 0;
+  max-width: 720px;
+  box-sizing: border-box;
+}
+
+/* Badge Row */
+.auto-detective-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+/* Badges */
+.auto-detective-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.auto-detective-badge--info {
+  background: #e8f0fe;
+  color: #1a56db;
+  border: 1px solid #c3d9f7;
+}
+
+.auto-detective-badge--success {
+  background: #def7ec;
+  color: #046c4e;
+  border: 1px solid #b4e4cf;
+}
+
+.auto-detective-badge--warning {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.auto-detective-badge--danger {
+  background: #fde8e8;
+  color: #9b1c1c;
+  border: 1px solid #f8b4b4;
+}
+
+/* Icons (simple CSS shapes) */
+.auto-detective-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.auto-detective-icon-car::before { content: "\1F697"; font-size: 12px; }
+.auto-detective-icon-chip::before { content: "\1F4BB"; font-size: 12px; }
+.auto-detective-icon-ai::before { content: "\1F916"; font-size: 12px; }
+.auto-detective-icon-tesla::before { content: "\26A1"; font-size: 12px; }
+
+/* Toggle Button */
+.auto-detective-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: #f0f4f8;
+  border: 1px solid #d2d6dc;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  font-family: inherit;
+}
+
+.auto-detective-toggle:hover {
+  background: #e2e8f0;
+  border-color: #9ca3af;
+}
+
+/* Expandable Panel */
+.auto-detective-panel {
+  background: #ffffff;
+  border: 1px solid #d2d6dc;
+  border-radius: 8px;
+  margin-top: 8px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Sections */
+.auto-detective-section {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.auto-detective-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.auto-detective-section h4 {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  color: #1f2937;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.auto-detective-section--tesla h4 {
+  color: #1a56db;
+}
+
+/* Data Table */
+.auto-detective-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.auto-detective-table tr {
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.auto-detective-table tr:last-child {
+  border-bottom: none;
+}
+
+.auto-detective-table td {
+  padding: 4px 8px 4px 0;
+  vertical-align: top;
+}
+
+.auto-detective-label {
+  color: #6b7280;
+  font-weight: 500;
+  width: 140px;
+  white-space: nowrap;
+}
+
+.auto-detective-value {
+  color: #111827;
+  font-weight: 400;
+}
+
+/* FSD Status Box */
+.auto-detective-fsd-status {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.auto-detective-fsd-status strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.auto-detective-fsd-status p {
+  margin: 4px 0;
+}
+
+.auto-detective-fsd-status--green {
+  background: #def7ec;
+  border: 1px solid #b4e4cf;
+  color: #046c4e;
+}
+
+.auto-detective-fsd-status--yellow {
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.auto-detective-fsd-status--red {
+  background: #fde8e8;
+  border: 1px solid #f8b4b4;
+  color: #9b1c1c;
+}
+
+.auto-detective-fsd-note {
+  font-style: italic;
+  opacity: 0.85;
+  font-size: 11px;
+}
+
+/* Notes / Callouts */
+.auto-detective-note {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.auto-detective-note--info {
+  background: #e8f0fe;
+  border-left: 3px solid #1a56db;
+  color: #1e40af;
+}
+
+.auto-detective-note--warning {
+  background: #fef3c7;
+  border-left: 3px solid #d97706;
+  color: #92400e;
+}
+
+/* Loading State */
+.auto-detective-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #f0f4f8;
+  border: 1px solid #d2d6dc;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+/* Spinner */
+.auto-detective-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #d2d6dc;
+  border-top-color: #1a56db;
+  border-radius: 50%;
+  animation: ad-spin 0.6s linear infinite;
+}
+
+@keyframes ad-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Error State */
+.auto-detective-error {
+  padding: 10px 14px;
+  background: #fde8e8;
+  border: 1px solid #f8b4b4;
+  border-radius: 6px;
+  color: #9b1c1c;
+  font-size: 12px;
+}
+
+/* Empty State */
+.auto-detective-empty {
+  color: #9ca3af;
+  font-style: italic;
+  font-size: 12px;
+  margin: 4px 0;
+}
