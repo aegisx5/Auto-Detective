@@ -91,6 +91,38 @@ const LemonScanner = (() => {
       description: 'This listing mentions water damage. This can cause long-term corrosion, mold, and electrical failures.'
     },
 
+    // ── Accident / Damage Reported ─────────────────────────────────
+    {
+      regex: /\baccident\s*(?:or\s*)?damage\s*reported\b/i,
+      label: 'Accident or Damage Reported',
+      severity: 'critical',
+      description: 'The vehicle history report indicates an accident or damage has been reported. This may affect safety, reliability, and resale value.'
+    },
+    {
+      regex: /\baccident\s*reported\b/i,
+      label: 'Accident Reported',
+      severity: 'critical',
+      description: 'An accident has been reported in this vehicle\'s history. The extent of damage may vary — request a full vehicle history report for details.'
+    },
+    {
+      regex: /\bdamage\s*reported\b/i,
+      label: 'Damage Reported',
+      severity: 'critical',
+      description: 'Damage has been reported in this vehicle\'s history. This could range from minor to major — investigate further.'
+    },
+    {
+      regex: /\b(?:major|moderate|minor)\s*(?:accident|damage|collision)\b/i,
+      label: 'Accident Severity Disclosed',
+      severity: 'critical',
+      description: 'The listing discloses the severity of a prior accident or damage event. Review the full vehicle history report carefully.'
+    },
+    {
+      regex: /\bcollision\s*(?:reported|history|record)\b/i,
+      label: 'Collision History',
+      severity: 'critical',
+      description: 'A collision is noted in this vehicle\'s history. Check for structural or frame damage.'
+    },
+
     // ── Frame / Structural Damage ─────────────────────────────────
     {
       regex: /\bframe\s*damage\b/i,
@@ -231,26 +263,47 @@ const LemonScanner = (() => {
 
     // Primary: known listing description / detail containers
     const descriptionSelectors = [
-      // Autotrader
+      // ── Autotrader ──
       '[data-cmp="vehicleDescription"]',
+      '[data-cmp="vehicleHistory"]',
+      '[data-cmp="autoCheck"]',
+      '[data-cmp="carfax"]',
+      '[data-cmp="historyReport"]',
       '.vehicle-description',
       '.listing-description',
       '[data-testid="vehicle-description"]',
+      '[data-testid="vehicle-history"]',
+      '[data-testid="auto-check"]',
       '[class*="description" i]',
       '[class*="sellerNotes" i]',
       '[class*="seller-notes" i]',
       '[class*="dealer-notes" i]',
       '[class*="dealerNotes" i]',
-      // CarGurus
+      // Vehicle history report sections (AutoCheck, Carfax)
+      '[class*="autocheck" i]',
+      '[class*="auto-check" i]',
+      '[class*="carfax" i]',
+      '[class*="historyReport" i]',
+      '[class*="history-report" i]',
+      '[class*="vehicleHistory" i]',
+      '[class*="vehicle-history" i]',
+      '[class*="titleCheck" i]',
+      '[class*="title-check" i]',
+      '[class*="titleInfo" i]',
+      '[class*="title-info" i]',
+      // ── CarGurus ──
       '.vdp-description',
       '[data-testid="vdp-description"]',
       '[class*="listingDescription" i]',
-      // Generic
+      '[class*="historyInfo" i]',
+      '[class*="accidentHistory" i]',
+      // ── Generic ──
       '[class*="detail" i]:not(nav):not(header):not(footer)',
       '[class*="disclosure" i]',
       '[class*="disclaimer" i]',
       '[class*="condition" i]',
-      '[class*="history" i]'
+      '[class*="history" i]',
+      '[class*="report" i]:not(nav):not(header):not(footer)'
     ];
 
     for (const selector of descriptionSelectors) {
@@ -266,19 +319,23 @@ const LemonScanner = (() => {
       }
     }
 
-    // Fallback: if no specific containers found, scan main content
-    if (texts.length === 0) {
-      const mainContainers = document.querySelectorAll(
-        'main, [role="main"], article, .content, #content'
-      );
-      if (mainContainers.length > 0) {
-        mainContainers.forEach(el => {
-          texts.push(el.textContent.trim());
-        });
-      } else {
-        // Last resort: body text (higher false positive risk)
-        texts.push(document.body.textContent.trim());
-      }
+    // Always also scan the main content area as a supplemental source.
+    // Specific selectors above may miss dynamically-named components,
+    // so this ensures we catch text in sections like the Vehicle History
+    // Report even if its class name isn't in our selector list.
+    const mainContainers = document.querySelectorAll(
+      'main, [role="main"], article, .content, #content'
+    );
+    if (mainContainers.length > 0) {
+      mainContainers.forEach(el => {
+        const text = el.textContent.trim();
+        if (text.length > 10 && text.length < 200000) {
+          texts.push(text);
+        }
+      });
+    } else if (texts.length === 0) {
+      // Last resort: body text (higher false positive risk)
+      texts.push(document.body.textContent.trim());
     }
 
     // Also scan JSON-LD for description fields

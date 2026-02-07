@@ -12,15 +12,18 @@ class AutotraderAdapter extends SiteAdapter {
   }
 
   isListingPage() {
-    // Autotrader listing detail URLs contain /cars-for-sale/vehicledetails/
-    // or /cars-for-sale/listing/ patterns
+    // Autotrader listing detail URLs use several path formats:
+    //   /cars-for-sale/vehicledetails/...
+    //   /cars-for-sale/vehicle/769168463
+    //   /cars-for-sale/listing/...
+    // The key indicator is a numeric ID at the end of the path.
     const url = window.location.href;
-    return /\/cars-for-sale\/(vehicledetails|listing)\//i.test(url);
+    return /\/cars-for-sale\/(vehicledetails|vehicle|listing)\//i.test(url);
   }
 
   isSearchResultsPage() {
     const url = window.location.href;
-    return /\/cars-for-sale\/(all-cars|searchresults|used-cars|new-cars)/i.test(url)
+    return /\/cars-for-sale\/(all-cars|searchresults|used-cars|new-cars|keysearch)/i.test(url)
       && !this.isListingPage();
   }
 
