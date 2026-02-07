@@ -43,9 +43,20 @@
   }
 
   /**
-   * Process a single listing: extract VIN, decode, analyze, overlay.
+   * Process a single listing: extract VIN, decode, analyze, scan for lemon, overlay.
+   * @param {object} opts
+   * @param {string|null} opts.vin
+   * @param {object|null} opts.vehicleInfo
+   * @param {Element} opts.anchor
+   * @param {object|null} [opts.lemonResult] - Pre-computed lemon scan result
+   * @param {boolean} [opts.showLemonAlert] - Whether to show the modal alert
    */
-  async function processListing(vin, vehicleInfo, anchor) {
+  async function processListing({ vin, vehicleInfo, anchor, lemonResult = null, showLemonAlert = false }) {
+    // Show lemon alert immediately if we have results (don't wait for VIN decode)
+    if (showLemonAlert && lemonResult && lemonResult.found) {
+      Overlay.showAlert(lemonResult);
+    }
+
     if (!vin && !vehicleInfo) {
       return;
     }
@@ -60,7 +71,6 @@
 
     // Check cache first
     let nhtsaData = await VinCache.get(vin);
-    let fromCache = !!nhtsaData;
 
     if (!nhtsaData) {
       const loader = Overlay.showLoading(anchor);
@@ -79,23 +89,38 @@
     // Run make-specific analysis
     const makeAnalysis = AnalyzerRegistry.analyze(nhtsaData);
 
-    // Inject overlay
-    Overlay.inject(anchor, nhtsaData, makeAnalysis);
+    // Inject overlay (includes lemon data in badges and panel)
+    Overlay.inject(anchor, nhtsaData, makeAnalysis, { lemonResult });
   }
 
   /**
    * Process a listing detail page.
+   * Runs lemon scan on the full page and shows an alert modal for critical findings.
    */
   async function processDetailPage(adapter) {
     const vin = adapter.extractVin();
     const vehicleInfo = adapter.extractVehicleInfo();
     const anchor = adapter.getOverlayAnchor();
 
-    await processListing(vin, vehicleInfo, anchor);
+    // Scan listing text for lemon/buyback/salvage indicators
+    const lemonResult = LemonScanner.scanPage();
+    if (lemonResult.found) {
+      console.log(`[Auto Detective] Lemon scan found ${lemonResult.matches.length} indicator(s):`,
+        lemonResult.matches.map(m => m.label));
+    }
+
+    await processListing({
+      vin,
+      vehicleInfo,
+      anchor,
+      lemonResult,
+      showLemonAlert: true // Show the popup alert on detail pages
+    });
   }
 
   /**
    * Process a search results page with multiple listings.
+   * Lemon scanning is not run on search result cards (not enough text per card).
    */
   async function processSearchResults(adapter) {
     const cards = adapter.getListingCards();
@@ -106,7 +131,7 @@
       await Promise.allSettled(
         batch.map(card => {
           const { vin, info, anchor } = adapter.extractFromCard(card);
-          return processListing(vin, info, anchor);
+          return processListing({ vin, vehicleInfo: info, anchor });
         })
       );
     }

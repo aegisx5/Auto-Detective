@@ -25,6 +25,7 @@
       "js": [
         "src/utils/cache.js",
         "src/content/analyzers/tesla.js",
+        "src/content/analyzers/lemon.js",
         "src/content/analyzers/registry.js",
         "src/content/adapters/base.js",
         "src/content/adapters/autotrader.js",

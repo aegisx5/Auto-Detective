@@ -71,6 +71,7 @@
 .auto-detective-icon-chip::before { content: "\1F4BB"; font-size: 12px; }
 .auto-detective-icon-ai::before { content: "\1F916"; font-size: 12px; }
 .auto-detective-icon-tesla::before { content: "\26A1"; font-size: 12px; }
+.auto-detective-icon-warning::before { content: "\26A0\FE0F"; font-size: 12px; }
 
 /* Toggle Button */
 .auto-detective-toggle {
@@ -269,4 +270,251 @@
   font-style: italic;
   font-size: 12px;
   margin: 4px 0;
+}
+
+/* ==========================================================================
+   Lemon / Buyback Alert Modal
+   Full-screen blocking modal for critical title warnings.
+   ========================================================================== */
+
+.auto-detective-alert-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 2147483647; /* max z-index to sit above everything */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+  animation: ad-fade-in 0.2s ease-out;
+}
+
+@keyframes ad-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.auto-detective-alert-modal {
+  background: #ffffff;
+  border-radius: 12px;
+  max-width: 560px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: ad-slide-up 0.25s ease-out;
+}
+
+@keyframes ad-slide-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.auto-detective-alert-header {
+  background: #dc2626;
+  color: #ffffff;
+  padding: 20px 24px;
+  border-radius: 12px 12px 0 0;
+  text-align: center;
+}
+
+.auto-detective-alert-icon {
+  font-size: 40px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.auto-detective-alert-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.auto-detective-alert-summary {
+  padding: 16px 24px;
+  font-size: 14px;
+  color: #374151;
+  line-height: 1.5;
+  margin: 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Findings List */
+.auto-detective-alert-findings {
+  padding: 12px 24px;
+}
+
+.auto-detective-alert-finding {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border-left: 4px solid;
+}
+
+.auto-detective-alert-finding:last-child {
+  margin-bottom: 0;
+}
+
+.auto-detective-alert-finding--critical {
+  background: #fef2f2;
+  border-left-color: #dc2626;
+}
+
+.auto-detective-alert-finding--warning {
+  background: #fffbeb;
+  border-left-color: #d97706;
+}
+
+.auto-detective-alert-finding-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.auto-detective-alert-finding-header strong {
+  font-size: 13px;
+  color: #1f2937;
+}
+
+.auto-detective-alert-severity {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.auto-detective-alert-severity--critical {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.auto-detective-alert-severity--warning {
+  background: #f59e0b;
+  color: #ffffff;
+}
+
+.auto-detective-alert-finding-desc {
+  font-size: 12px;
+  color: #4b5563;
+  line-height: 1.4;
+  margin: 0 0 8px 0;
+}
+
+.auto-detective-alert-context {
+  font-size: 11px;
+  color: #6b7280;
+  background: #f9fafb;
+  padding: 6px 10px;
+  border-radius: 4px;
+  line-height: 1.4;
+}
+
+.auto-detective-alert-context-label {
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.auto-detective-alert-context-text {
+  font-style: italic;
+}
+
+/* Disclaimer */
+.auto-detective-alert-disclaimer {
+  padding: 12px 24px;
+  margin: 0;
+  font-size: 11px;
+  color: #9ca3af;
+  line-height: 1.4;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Dismiss Button */
+.auto-detective-alert-actions {
+  padding: 16px 24px;
+  text-align: center;
+}
+
+.auto-detective-alert-btn {
+  display: inline-block;
+  padding: 10px 28px;
+  background: #374151;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  font-family: inherit;
+}
+
+.auto-detective-alert-btn:hover {
+  background: #1f2937;
+}
+
+.auto-detective-alert-btn:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Lemon Section in Expandable Panel
+   ========================================================================== */
+
+.auto-detective-section--lemon h4 {
+  color: #dc2626;
+}
+
+.auto-detective-lemon-item {
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  border-left: 3px solid;
+}
+
+.auto-detective-lemon-item:last-child {
+  margin-bottom: 0;
+}
+
+.auto-detective-lemon-item--critical {
+  background: #fef2f2;
+  border-left-color: #dc2626;
+}
+
+.auto-detective-lemon-item--warning {
+  background: #fffbeb;
+  border-left-color: #d97706;
+}
+
+.auto-detective-lemon-item strong {
+  font-size: 12px;
+  color: #1f2937;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.auto-detective-lemon-item p {
+  font-size: 11px;
+  color: #4b5563;
+  margin: 0 0 6px 0;
+  line-height: 1.4;
+}
+
+.auto-detective-lemon-context {
+  font-size: 11px;
+  color: #6b7280;
+  font-style: italic;
+  background: #f9fafb;
+  padding: 4px 8px;
+  border-radius: 3px;
+  line-height: 1.3;
 }

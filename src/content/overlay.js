@@ -27,6 +27,8 @@ const Overlay = (() => {
     // Avoid duplicate overlays on the same anchor
     if (anchor.querySelector(`.${OVERLAY_CLASS}`)) return;
 
+    const lemonResult = options.lemonResult || null;
+
     const container = document.createElement('div');
     container.className = OVERLAY_CLASS;
 
@@ -41,6 +43,16 @@ const Overlay = (() => {
       'auto-detective-icon-car'
     );
     badgeRow.appendChild(vehicleBadge);
+
+    // Lemon / title warning badge (shown prominently before make-specific badges)
+    if (lemonResult && lemonResult.found) {
+      const lemonType = lemonResult.hasCritical ? 'danger' : 'warning';
+      const lemonLabel = lemonResult.hasCritical
+        ? `Title Warning (${lemonResult.criticalCount})`
+        : `Title Caution (${lemonResult.warningCount})`;
+      const lemonBadge = createBadge(lemonLabel, lemonType, 'auto-detective-icon-warning');
+      badgeRow.appendChild(lemonBadge);
+    }
 
     // Make-specific badges
     if (makeAnalysis && makeAnalysis.isTesla) {
@@ -73,6 +85,11 @@ const Overlay = (() => {
     const panel = document.createElement('div');
     panel.className = PANEL_CLASS;
     panel.style.display = 'none';
+
+    // Lemon section at top of panel (most important to see first)
+    if (lemonResult && lemonResult.found) {
+      panel.appendChild(buildLemonSection(lemonResult));
+    }
 
     // Build panel content
     panel.appendChild(buildVehicleSection(nhtsaData));
@@ -308,7 +325,176 @@ const Overlay = (() => {
     anchor.parentNode.insertBefore(err, anchor.nextSibling);
   }
 
-  return { inject, removeAll, showLoading, showError, createBadge };
+  /**
+   * Show a fullscreen alert modal for critical findings (lemon/buyback/salvage).
+   * Requires user acknowledgment before it can be dismissed.
+   * @param {object} lemonResult - Result from LemonScanner.scanPage()
+   */
+  function showAlert(lemonResult) {
+    if (!lemonResult || !lemonResult.found) return;
+
+    // Don't show duplicate alerts
+    if (document.querySelector('.auto-detective-alert-backdrop')) return;
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'auto-detective-alert-backdrop';
+
+    const modal = document.createElement('div');
+    modal.className = 'auto-detective-alert-modal';
+    modal.setAttribute('role', 'alertdialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Vehicle title warning');
+
+    // Header with icon
+    const header = document.createElement('div');
+    header.className = 'auto-detective-alert-header';
+
+    const icon = document.createElement('div');
+    icon.className = 'auto-detective-alert-icon';
+    icon.textContent = '\u26A0'; // Warning triangle
+    header.appendChild(icon);
+
+    const title = document.createElement('h2');
+    title.className = 'auto-detective-alert-title';
+    if (lemonResult.hasCritical) {
+      title.textContent = 'Warning: Potential Lemon / Branded Title Vehicle';
+    } else {
+      title.textContent = 'Caution: Title Concerns Detected';
+    }
+    header.appendChild(title);
+
+    modal.appendChild(header);
+
+    // Summary
+    const summary = document.createElement('p');
+    summary.className = 'auto-detective-alert-summary';
+    const critCount = lemonResult.criticalCount || 0;
+    const warnCount = lemonResult.warningCount || 0;
+    const parts = [];
+    if (critCount > 0) parts.push(`${critCount} critical issue${critCount > 1 ? 's' : ''}`);
+    if (warnCount > 0) parts.push(`${warnCount} warning${warnCount > 1 ? 's' : ''}`);
+    summary.textContent = `Auto Detective found ${parts.join(' and ')} in this listing that may indicate a problematic vehicle history.`;
+    modal.appendChild(summary);
+
+    // Findings list
+    const findingsList = document.createElement('div');
+    findingsList.className = 'auto-detective-alert-findings';
+
+    for (const match of lemonResult.matches) {
+      const item = document.createElement('div');
+      item.className = `auto-detective-alert-finding auto-detective-alert-finding--${match.severity}`;
+
+      const itemHeader = document.createElement('div');
+      itemHeader.className = 'auto-detective-alert-finding-header';
+
+      const severityBadge = document.createElement('span');
+      severityBadge.className = `auto-detective-alert-severity auto-detective-alert-severity--${match.severity}`;
+      severityBadge.textContent = match.severity === 'critical' ? 'CRITICAL' : 'WARNING';
+      itemHeader.appendChild(severityBadge);
+
+      const itemLabel = document.createElement('strong');
+      itemLabel.textContent = match.label;
+      itemHeader.appendChild(itemLabel);
+
+      item.appendChild(itemHeader);
+
+      const itemDesc = document.createElement('p');
+      itemDesc.className = 'auto-detective-alert-finding-desc';
+      itemDesc.textContent = match.description;
+      item.appendChild(itemDesc);
+
+      // Show the matched context so user can see where it appeared
+      const contextEl = document.createElement('div');
+      contextEl.className = 'auto-detective-alert-context';
+      const contextLabel = document.createElement('span');
+      contextLabel.className = 'auto-detective-alert-context-label';
+      contextLabel.textContent = 'Found in listing: ';
+      contextEl.appendChild(contextLabel);
+      const contextText = document.createElement('span');
+      contextText.className = 'auto-detective-alert-context-text';
+      // Highlight the matched keyword within the context
+      const escapedMatch = match.matchedText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const highlighted = match.context.replace(
+        new RegExp(`(${escapedMatch})`, 'gi'),
+        '\u00AB$1\u00BB' // wrap in guillemets as visible markers
+      );
+      contextText.textContent = highlighted;
+      contextEl.appendChild(contextText);
+      item.appendChild(contextEl);
+
+      findingsList.appendChild(item);
+    }
+
+    modal.appendChild(findingsList);
+
+    // Disclaimer
+    const disclaimer = document.createElement('p');
+    disclaimer.className = 'auto-detective-alert-disclaimer';
+    disclaimer.textContent = 'This analysis is based on text found in the listing. Always verify title status through a title check service or your state DMV before purchasing.';
+    modal.appendChild(disclaimer);
+
+    // Dismiss button
+    const actions = document.createElement('div');
+    actions.className = 'auto-detective-alert-actions';
+
+    const dismissBtn = document.createElement('button');
+    dismissBtn.className = 'auto-detective-alert-btn';
+    dismissBtn.textContent = 'I Understand — View Listing';
+    dismissBtn.addEventListener('click', () => {
+      backdrop.remove();
+    });
+    actions.appendChild(dismissBtn);
+
+    modal.appendChild(actions);
+
+    backdrop.appendChild(modal);
+    document.body.appendChild(backdrop);
+
+    // Trap focus inside modal
+    dismissBtn.focus();
+  }
+
+  /**
+   * Build a lemon/title warning section for the expandable panel.
+   * @param {object} lemonResult - Result from LemonScanner.scanPage()
+   */
+  function buildLemonSection(lemonResult) {
+    const section = document.createElement('div');
+    section.className = 'auto-detective-section auto-detective-section--lemon';
+
+    const title = document.createElement('h4');
+    const warnIcon = document.createElement('span');
+    warnIcon.className = 'auto-detective-icon auto-detective-icon-warning';
+    title.appendChild(warnIcon);
+    const titleText = document.createElement('span');
+    titleText.textContent = 'Title / History Warnings';
+    title.appendChild(titleText);
+    section.appendChild(title);
+
+    for (const match of lemonResult.matches) {
+      const row = document.createElement('div');
+      row.className = `auto-detective-lemon-item auto-detective-lemon-item--${match.severity}`;
+
+      const label = document.createElement('strong');
+      label.textContent = match.label;
+      row.appendChild(label);
+
+      const desc = document.createElement('p');
+      desc.textContent = match.description;
+      row.appendChild(desc);
+
+      const ctx = document.createElement('div');
+      ctx.className = 'auto-detective-lemon-context';
+      ctx.textContent = `"${match.context}"`;
+      row.appendChild(ctx);
+
+      section.appendChild(row);
+    }
+
+    return section;
+  }
+
+  return { inject, removeAll, showLoading, showError, createBadge, showAlert, buildLemonSection };
 })();
 
 if (typeof window !== 'undefined') {
